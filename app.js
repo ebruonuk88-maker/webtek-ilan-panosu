@@ -44,6 +44,26 @@ function ciz(liste) {
   else durum("veri", `${liste.length} ilan`);
 }
 
+// Adım 6: Süzgeç ve aramaya göre ilanları süzüp çizer.
+function suz() {
+  const secilenAlan = $("#alan").value;
+  const aranan = $("#arama").value.trim().toLocaleLowerCase("tr");
+
+  const sonuc = ilanlar.filter((ilan) => {
+    const alanUyuyor = secilenAlan === "" || ilan.alan === secilenAlan;
+    const metinUyuyor =
+      ilan.pozisyon.toLocaleLowerCase("tr").includes(aranan) ||
+      ilan.firma.toLocaleLowerCase("tr").includes(aranan);
+    return alanUyuyor && metinUyuyor;
+  });
+
+  ciz(sonuc);
+}
+
+// Adım 6: Kutular değişince yeniden süz.
+$("#alan").addEventListener("change", suz);
+$("#arama").addEventListener("input", suz);
+
 async function baslat() {
   durum("yukleniyor", "İlanlar yükleniyor…");
   try {
@@ -55,7 +75,7 @@ async function baslat() {
 
     ilanlar = await yanit.json(); // TAMAMLAYIN 2: Yanıtın gövdesini JSON olarak okuyun.
 
-    ciz(ilanlar);
+    suz(); // Adım 6: ciz(ilanlar) yerine
   } catch (hata) {
     durum("hata", "İlanlar yüklenemedi: " + hata.message);
   }
