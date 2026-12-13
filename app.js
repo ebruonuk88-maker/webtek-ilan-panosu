@@ -1,5 +1,6 @@
-// app.js: ilanlar.json dosyasını okur ve ilanları kart olarak sayfaya basar.
-// Sayfayı Live Server ile açın. file:// ile açılan sayfada fetch çalışmaz.
+// app.js: ilanları alır ve kart olarak sayfaya basar.
+// Sayfayı Live Server ile açın. file:// ile açılan sayfada fetch ve modüller çalışmaz.
+import { ilanlariGetir } from "./veri.js";
 
 const ADRES = "ilanlar.json";
 const $ = (secici) => document.querySelector(secici);
@@ -71,7 +72,8 @@ function suz() {
     const metinUyuyor =
       ilan.pozisyon.toLocaleLowerCase("tr").includes(aranan) ||
       ilan.firma.toLocaleLowerCase("tr").includes(aranan);
-    return alanUyuyor && metinUyuyor;
+       const listedeMi = !$("#sadece-liste").checked || liste.includes(ilan.id);
+    return alanUyuyor && metinUyuyor && listedeMi;
   });
 
   ciz(sonuc);
@@ -80,6 +82,7 @@ function suz() {
 // Adım 6: Kutular değişince yeniden süz.
 $("#alan").addEventListener("change", suz);
 $("#arama").addEventListener("input", suz);
+$("#sadece-liste").addEventListener("change", suz);
 
 // Adım 7: Olay delegasyonu. Her karta ayrı dinleyici yerine #ilanlar'a tek dinleyici.
 $("#ilanlar").addEventListener("click", (olay) => {
@@ -102,15 +105,8 @@ async function baslat() {
   listeyiKaydet(); // Adım 7: sayaç açılışta doğru sayıyı göstersin
   durum("yukleniyor", "İlanlar yükleniyor…");
   try {
-    const yanit = await fetch(ADRES);
-
-    // TAMAMLAYIN 1: Yanıt başarılı değilse (örneğin 404) bir hata fırlatın.
-    // Hata mesajında yanıtın durum kodu yazsın.
-    if (!yanit.ok) throw new Error("HTTP " + yanit.status);
-
-    ilanlar = await yanit.json(); // TAMAMLAYIN 2: Yanıtın gövdesini JSON olarak okuyun.
-
-    suz(); // Adım 6: ciz(ilanlar) yerine
+    ilanlar = await ilanlariGetir(ADRES); // Adım 8: fetch artık veri.js'te
+    suz();
   } catch (hata) {
     durum("hata", "İlanlar yüklenemedi: " + hata.message);
   }
