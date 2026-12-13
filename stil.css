@@ -80,3 +80,15 @@ footer {
   border-radius: 8px;
   padding: 1rem;
 }
+
+/* Adım 7 */
+.bolum-baslik {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kart .basvur {
+  margin-top: 0.5rem;
+  width: 100%;
+}

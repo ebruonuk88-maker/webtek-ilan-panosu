@@ -8,6 +8,17 @@ const ALAN_ADI = { "on-yuz": "Ön yüz", "arka-uc": "Arka uç", veri: "Veri", si
 
 let ilanlar = [];
 
+// Adım 7: Başvuracaklarım listesi localStorage'dan okunur.
+// Hiç kayıt yoksa getItem null döner; o zaman boş diziyle başlarız.
+const ANAHTAR = "basvuracaklarim";
+let liste = JSON.parse(localStorage.getItem(ANAHTAR)) ?? [];
+
+// Adım 7: Listeyi kaydeder ve sayacı günceller.
+function listeyiKaydet() {
+  localStorage.setItem(ANAHTAR, JSON.stringify(liste));
+  $("#liste-sayisi").textContent = `Başvuracaklarım: ${liste.length}`;
+}
+
 // Dört durum tek yerden yönetilir: yukleniyor, bos, hata, veri.
 function durum(tur, mesaj) {
   $("#durum").dataset.durum = tur;
@@ -33,7 +44,13 @@ function kart(ilan) {
   const aciklama = document.createElement("p");
   aciklama.textContent = ilan.aciklama;
 
-  li.append(baslik, firma, bilgi, aciklama);
+  // Adım 7: Listede olup olmamasına göre düğme yazısı
+  const dugme = document.createElement("button");
+  dugme.type = "button";
+  dugme.className = "basvur";
+  dugme.textContent = liste.includes(ilan.id) ? "Listemden çıkar" : "Listeme ekle";
+
+  li.append(baslik, firma, bilgi, aciklama, dugme);
   return li;
 }
 
@@ -64,7 +81,25 @@ function suz() {
 $("#alan").addEventListener("change", suz);
 $("#arama").addEventListener("input", suz);
 
+// Adım 7: Olay delegasyonu. Her karta ayrı dinleyici yerine #ilanlar'a tek dinleyici.
+$("#ilanlar").addEventListener("click", (olay) => {
+  const dugme = olay.target.closest(".basvur");
+  if (!dugme) return; // tıklanan yer düğme değilse bir şey yapma
+
+  const id = Number(dugme.closest(".kart").dataset.id); // "2" → 2
+
+  if (liste.includes(id)) {
+    liste = liste.filter((x) => x !== id); // listedeyse çıkar
+  } else {
+    liste.push(id); // değilse ekle
+  }
+
+  listeyiKaydet();
+  suz(); // düğme yazıları güncellensin diye yeniden çiz
+});
+
 async function baslat() {
+  listeyiKaydet(); // Adım 7: sayaç açılışta doğru sayıyı göstersin
   durum("yukleniyor", "İlanlar yükleniyor…");
   try {
     const yanit = await fetch(ADRES);
